@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="iAddress Pro — Smart AI-powered Address Book"/>
+<meta name="theme-color" content="#08090c"/>
+<title>iAddress Pro v4 — AI Address Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen" class="loading-screen">
+  <div class="loader-content">
+    <div class="loader-hex"><svg viewBox="0 0 60 60"><polygon points="30,2 56,16 56,44 30,58 4,44 4,16"/></svg></div>
+    <div class="loader-text"><span>iAddress</span><sup>PRO</sup></div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+    <p class="loader-sub">Loading your contacts...</p>
+  </div>
+</div>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen" class="auth-screen hidden">
+  <div class="auth-left">
+    <div class="auth-left-content">
+      <div class="auth-brand">
+        <div class="brand-hex"><svg viewBox="0 0 60 60"><polygon points="30,2 56,16 56,44 30,58 4,44 4,16"/></svg></div>
+        <span class="brand-name">iAddress</span><sup class="brand-pro">PRO v4</sup>
+      </div>
+      <h1 class="auth-headline">Your contacts,<br/><em>intelligently</em><br/>organized.</h1>
+      <p class="auth-sub">A full-featured AI-powered address book for professionals. Built with Node.js, JWT Auth, and Google Gemini AI.</p>
+      <div class="auth-features">
+        <div class="feat"><span class="feat-icon">🤖</span>Google Gemini AI Integration</div>
+        <div class="feat"><span class="feat-icon">🔐</span>JWT-secured Authentication</div>
+        <div class="feat"><span class="feat-icon">📊</span>Analytics Dashboard & Charts</div>
+        <div class="feat"><span class="feat-icon">📤</span>Import & Export (JSON/CSV)</div>
+        <div class="feat"><span class="feat-icon">🎂</span>Birthday Email Reminders</div>
+        <div class="feat"><span class="feat-icon">🏷️</span>Tags & Smart Filtering</div>
+      </div>
+    </div>
+    <div class="auth-deco">
+      <div class="deco-ring r1"></div><div class="deco-ring r2"></div><div class="deco-ring r3"></div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="atab active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+        <button class="atab" id="tab-register" onclick="switchTab('register')">Register</button>
+        <div class="atab-bar" id="tab-bar"></div>
+      </div>
+      <!-- LOGIN -->
+      <div id="form-login" class="aform active">
+        <p class="form-greet">Welcome back 👋</p>
+        <div class="fgroup"><label>Email</label>
+          <div class="fi"><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <input type="email" id="l-email" placeholder="you@example.com" onkeydown="if(event.key==='Enter')login()"/></div></div>
+        <div class="fgroup"><label>Password</label>
+          <div class="fi"><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" id="l-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()"/>
+          <button class="eye-btn" onclick="togglePass('l-pass',this)">👁</button></div></div>
+        <div id="l-err" class="ferr"></div>
+        <button class="btn-auth" id="btn-login" onclick="login()"><span>Sign In</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+        <p class="form-sw">No account? <a onclick="switchTab('register')">Register free →</a></p>
+      </div>
+      <!-- REGISTER -->
+      <div id="form-register" class="aform">
+        <p class="form-greet">Create account ✨</p>
+        <div class="fgroup"><label>Full Name</label>
+          <div class="fi"><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input type="text" id="r-name" placeholder="John Doe" onkeydown="if(event.key==='Enter')register()"/></div></div>
+        <div class="fgroup"><label>Email</label>
+          <div class="fi"><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <input type="email" id="r-email" placeholder="you@example.com" onkeydown="if(event.key==='Enter')register()"/></div></div>
+        <div class="fgroup"><label>Password <small>(min 6 chars)</small></label>
+          <div class="fi"><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" id="r-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')register()"/>
+          <button class="eye-btn" onclick="togglePass('r-pass',this)">👁</button></div></div>
+        <div id="r-err" class="ferr"></div>
+        <button class="btn-auth" id="btn-register" onclick="register()"><span>Create Account</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+        <p class="form-sw">Already registered? <a onclick="switchTab('login')">Sign in →</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="app hidden">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <div class="sb-brand">
+        <div class="brand-hex sm"><svg viewBox="0 0 60 60"><polygon points="30,2 56,16 56,44 30,58 4,44 4,16"/></svg></div>
+        <span class="brand-name">iAddress</span><sup class="brand-pro">PRO</sup>
+      </div>
+      <div class="sb-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search-input" placeholder="Search contacts… (Ctrl+K)" oninput="handleSearch()" autocomplete="off"/>
+        <button id="search-clear" class="hidden" onclick="clearSearch()">✕</button>
+      </div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="sb-label">VIEWS</div>
+      <button class="sb-item active" id="nav-all" onclick="setView('all')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>All Contacts</span><span class="sb-badge" id="badge-all">0</span>
+      </button>
+      <button class="sb-item" id="nav-favs" onclick="setView('favourites')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Favourites</span><span class="sb-badge gold" id="badge-favs">0</span>
+      </button>
+      <button class="sb-item" id="nav-recent" onclick="setView('recent')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Recently Added</span>
+      </button>
+      <button class="sb-item" id="nav-birthday" onclick="setView('birthday')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Birthdays This Month</span><span class="sb-badge red" id="badge-bday">0</span>
+      </button>
+      <button class="sb-item" id="nav-dashboard" onclick="setView('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>Dashboard</span>
+      </button>
+
+      <div class="sb-label" style="margin-top:1rem">GROUPS</div>
+      <div id="groups-nav"></div>
+
+      <div class="sb-label" style="margin-top:.8rem">QUICK ACTIONS</div>
+      <button class="sb-item" onclick="exportContacts('json')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Export JSON</span>
+      </button>
+      <button class="sb-item" onclick="exportContacts('csv')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Export CSV</span>
+      </button>
+      <button class="sb-item" onclick="openPDFModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        <span>Download PDF</span>
+      </button>
+      <button class="sb-item" onclick="el('import-file').click()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Import JSON</span>
+      </button>
+      <input type="file" id="import-file" accept=".json" class="hidden" onchange="importContacts(event)"/>
+    </nav>
+
+    <div class="sb-stats">
+      <div class="sstat"><span id="ss-total">0</span><small>Total</small></div>
+      <div class="sdiv"></div>
+      <div class="sstat"><span id="ss-favs">0</span><small>Starred</small></div>
+      <div class="sdiv"></div>
+      <div class="sstat"><span id="ss-groups">0</span><small>Groups</small></div>
+    </div>
+
+    <div class="sb-user">
+      <div class="sb-avatar" id="sb-avatar">A</div>
+      <div class="sb-user-info">
+        <div class="sb-uname" id="sb-uname">User</div>
+        <div class="sb-uemail" id="sb-uemail">email</div>
+      </div>
+      <button class="sb-menu-btn" onclick="toggleUserMenu()" title="User settings">⋯</button>
+    </div>
+    <!-- User menu dropdown -->
+    <div class="user-menu hidden" id="user-menu">
+      <button onclick="openProfileModal()">👤 Edit Profile</button>
+      <button onclick="openPasswordModal()">🔑 Change Password</button>
+      <button onclick="logout()" class="danger">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-l">
+        <button class="sb-toggle" onclick="toggleSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <h1 class="page-title" id="page-title">All Contacts</h1>
+          <p class="page-sub" id="page-sub">Your personal address book</p>
+        </div>
+      </div>
+      <div class="topbar-r">
+        <div class="sort-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;flex-shrink:0"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+          <select id="sort-sel" onchange="handleSort()">
+            <option value="name">A–Z</option>
+            <option value="recent">Recent</option>
+            <option value="company">Company</option>
+            <option value="favourite">Starred First</option>
+          </select>
+        </div>
+        <button class="vbtn" id="vbtn-grid" onclick="setLayout('grid')" title="Grid">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        </button>
+        <button class="vbtn active" id="vbtn-list" onclick="setLayout('list')" title="List">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </button>
+        <button class="bday-bell" onclick="openBdayPopup()" id="bday-bell" title="Birthday Notifications">
+          🔔
+          <span class="bell-badge hidden" id="bell-badge">0</span>
+        </button>
+        <button class="btn-add" onclick="openAddModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:15px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Contact
+        </button>
+      </div>
+    </header>
+
+    <!-- DASHBOARD VIEW -->
+    <div id="dashboard-view" class="hidden">
+      <div class="dashboard">
+        <div class="dash-cards">
+          <div class="dash-card blue"><div class="dc-icon">👥</div><div><div class="dc-num" id="dc-total">0</div><div class="dc-label">Total Contacts</div></div></div>
+          <div class="dash-card gold"><div class="dc-icon">⭐</div><div><div class="dc-num" id="dc-favs">0</div><div class="dc-label">Favourites</div></div></div>
+          <div class="dash-card green"><div class="dc-icon">🏢</div><div><div class="dc-num" id="dc-groups">0</div><div class="dc-label">Groups</div></div></div>
+          <div class="dash-card red"><div class="dc-icon">🎂</div><div><div class="dc-num" id="dc-bday">0</div><div class="dc-label">Birthdays This Month</div></div></div>
+        </div>
+        <div class="dash-charts">
+          <div class="dash-chart-box">
+            <h3>Contacts by Group</h3>
+            <canvas id="chart-groups" height="220"></canvas>
+          </div>
+          <div class="dash-chart-box">
+            <h3>Contact Completeness</h3>
+            <canvas id="chart-complete" height="220"></canvas>
+          </div>
+        </div>
+        <div class="dash-bottom">
+          <div class="dash-section">
+            <h3>🎂 Birthdays This Month</h3>
+            <div id="dash-birthdays" class="dash-list"></div>
+          </div>
+          <div class="dash-section">
+            <h3>🕐 Recent Activity</h3>
+            <div id="dash-activity" class="dash-list"></div>
+          </div>
+          <div class="dash-section">
+            <h3>📌 Recently Added</h3>
+            <div id="dash-recent" class="dash-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTACTS VIEW -->
+    <div id="contacts-view">
+      <div id="contacts-container" class="contacts-list"></div>
+      <div id="empty-state" class="empty hidden">
+        <div class="empty-art">
+          <svg viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="50" fill="var(--bg3)" stroke="var(--border)" stroke-width="1.5"/><path d="M45 80v-4a12 12 0 0 1 12-12h6a12 12 0 0 1 12 12v4" stroke="var(--t3)" stroke-width="2" stroke-linecap="round"/><circle cx="60" cy="50" r="10" stroke="var(--t3)" stroke-width="2"/></svg>
+        </div>
+        <h3 id="empty-title">No contacts yet</h3>
+        <p id="empty-desc">Add your first contact to get started</p>
+        <button class="btn-add" onclick="openAddModal()" style="margin:0 auto">+ Add Contact</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- DETAIL PANEL -->
+<div id="detail-panel" class="detail-panel hidden">
+  <div class="dp-hdr">
+    <button class="dp-close" onclick="closePanel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <div class="dp-avatar" id="dp-avatar">A</div>
+    <h2 id="dp-name">Name</h2>
+    <p id="dp-company" class="dp-company"></p>
+    <div class="dp-tags" id="dp-tags"></div>
+    <div class="dp-actions">
+      <button class="dpa fav" id="dp-fav" onclick="toggleFavPanel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Star</button>
+      <button class="dpa edit" onclick="editPanel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit</button>
+      <button class="dpa del" onclick="deletePanel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>Delete</button>
+    </div>
+    <button class="dpa ai full-w" id="dp-ai-btn" onclick="aiStartersPanel()">🤖 AI Conversation Starters</button>
+  </div>
+  <div class="dp-body" id="dp-body"></div>
+</div>
+<div id="panel-overlay" class="panel-overlay hidden" onclick="closePanel()"></div>
+
+<!-- ADD/EDIT MODAL -->
+<div id="contact-modal" class="modal-ov hidden" onclick="closeModalOut(event)">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div><h2 id="m-title">Add Contact</h2><p id="m-sub" class="modal-sub">Fill in the details below</p></div>
+      <button class="modal-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id"/>
+      <div class="modal-avatar-row">
+        <div class="modal-avatar" id="modal-av">?</div>
+        <div>
+          <p style="font-size:.78rem;color:var(--t2)">Avatar auto-generated from name</p>
+          <p style="font-size:.72rem;color:var(--t3)">Color assigned automatically</p>
+        </div>
+      </div>
+
+      <!-- AI ROW -->
+      <div class="ai-row">
+        <div class="ai-row-l"><div class="ai-ico">🤖</div><div><p>AI ASSISTANT</p><small>Auto-fill details with Google Gemini AI</small></div></div>
+        <button id="ai-fill-btn" onclick="aiFillContact()">✨ AI Fill</button>
+      </div>
+
+      <div class="msec">Basic Info</div>
+      <div class="mgrid two">
+        <div class="fgroup"><label>Full Name <span class="req">*</span></label>
+          <div class="fi"><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input type="text" id="c-name" placeholder="Jane Smith" oninput="updateAv()"/></div></div>
+        <div class="fgroup"><label>Company</label>
+          <div class="fi"><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <input type="text" id="c-company" placeholder="Acme Corp"/></div></div>
+      </div>
+
+      <div class="msec">Contact Details</div>
+      <div class="mgrid two">
+        <div class="fgroup"><label>Phone 1</label>
+          <div class="fi"><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9a16 16 0 0 0 6 6l.86-.86a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <input type="tel" id="c-phone" placeholder="+91 98000 00000"/></div></div>
+        <div class="fgroup"><label>Phone 2</label>
+          <div class="fi"><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9a16 16 0 0 0 6 6l.86-.86a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <input type="tel" id="c-phone2" placeholder="Alternate phone"/></div></div>
+      </div>
+      <div class="mgrid two">
+        <div class="fgroup"><label>Email 1</label>
+          <div class="fi"><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <input type="email" id="c-email" placeholder="jane@example.com"/></div></div>
+        <div class="fgroup"><label>Email 2</label>
+          <div class="fi"><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <input type="email" id="c-email2" placeholder="Alternate email"/></div></div>
+      </div>
+      <div class="mgrid two">
+        <div class="fgroup"><label>Website</label>
+          <div class="fi"><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <input type="url" id="c-website" placeholder="https://example.com"/></div></div>
+        <div class="fgroup"><label>Birthday</label>
+          <div class="fi"><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <input type="date" id="c-birthday"/></div></div>
+      </div>
+      <div class="fgroup"><label>Address</label>
+        <div class="fi"><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <input type="text" id="c-address" placeholder="123 Main St, City, Country"/></div></div>
+
+      <div class="msec">Organization</div>
+      <div class="mgrid two">
+        <div class="fgroup"><label>Group</label>
+          <div class="fi"><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <select id="c-group"><option value="General">General</option><option value="Family">Family</option><option value="Friends">Friends</option><option value="Work">Work</option><option value="College">College</option><option value="Business">Business</option></select></div></div>
+        <div class="fgroup"><label>Tags <small>(comma separated)</small></label>
+          <div class="fi"><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          <input type="text" id="c-tags" placeholder="tech, manager, friend"/></div>
+          <button class="ai-tags-btn" onclick="aiSuggestTags()" title="AI suggest tags">🤖 AI Tags</button>
+        </div>
+      </div>
+
+      <div class="fgroup notes-wrap">
+        <label>Notes</label>
+        <button class="ai-notes-btn" onclick="aiImproveNotes()" title="AI improve">✨ AI</button>
+        <textarea id="c-notes" placeholder="Add notes about this contact…" rows="3"></textarea>
+      </div>
+
+      <div id="modal-err" class="ferr" style="margin-top:.4rem"></div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" id="btn-save" onclick="saveContact()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span id="save-txt">Save Contact</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div id="delete-modal" class="modal-ov hidden" onclick="closeDelOut(event)">
+  <div class="modal modal-sm">
+    <div class="modal-hdr"><h2>Confirm Delete</h2><button class="modal-x" onclick="closeDel()">✕</button></div>
+    <div class="modal-body">
+      <div class="del-warn">
+        <div class="del-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <div><p>Permanently delete</p><strong id="del-name" style="color:var(--text)"></strong><p style="font-size:.78rem;color:var(--t3);margin-top:.3rem">This cannot be undone.</p></div>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn-ghost" onclick="closeDel()">Cancel</button>
+      <button class="btn-delete" onclick="confirmDel()">🗑️ Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div id="profile-modal" class="modal-ov hidden" onclick="closeProfileOut(event)">
+  <div class="modal modal-sm">
+    <div class="modal-hdr"><h2>Edit Profile</h2><button class="modal-x" onclick="closeProfileModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="fgroup"><label>Full Name</label><div class="fi"><input type="text" id="p-name" placeholder="Your name"/></div></div>
+      <div class="fgroup"><label>Phone</label><div class="fi"><input type="tel" id="p-phone" placeholder="+91 00000 00000"/></div></div>
+      <div id="p-err" class="ferr"></div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn-ghost" onclick="closeProfileModal()">Cancel</button>
+      <button class="btn-save" onclick="saveProfile()">Save Profile</button>
+    </div>
+  </div>
+</div>
+
+<!-- PASSWORD MODAL -->
+<div id="password-modal" class="modal-ov hidden" onclick="closePwdOut(event)">
+  <div class="modal modal-sm">
+    <div class="modal-hdr"><h2>Change Password</h2><button class="modal-x" onclick="closePwdModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="fgroup"><label>Current Password</label><div class="fi"><input type="password" id="pw-curr" placeholder="Current password"/></div></div>
+      <div class="fgroup"><label>New Password</label><div class="fi"><input type="password" id="pw-new" placeholder="New password (min 6)"/></div></div>
+      <div class="fgroup"><label>Confirm New Password</label><div class="fi"><input type="password" id="pw-conf" placeholder="Repeat new password"/></div></div>
+      <div id="pw-err" class="ferr"></div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn-ghost" onclick="closePwdModal()">Cancel</button>
+      <button class="btn-save" onclick="changePassword()">Change Password</button>
+    </div>
+  </div>
+</div>
+
+<!-- AI STARTERS MODAL -->
+<div id="ai-modal" class="modal-ov hidden" onclick="closeAIOut(event)">
+  <div class="modal modal-sm">
+    <div class="modal-hdr">
+      <div><h2>🤖 AI Conversation Starters</h2><p id="ai-modal-sub" class="modal-sub"></p></div>
+      <button class="modal-x" onclick="closeAIModal()">✕</button>
+    </div>
+    <div class="modal-body" id="ai-modal-body">
+      <div class="ai-loading"><div class="spinner"></div><p>AI is thinking...</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- PDF EXPORT MODAL -->
+<div id="pdf-modal" class="modal-ov hidden" onclick="closePDFOut(event)">
+  <div class="modal modal-sm">
+    <div class="modal-hdr"><h2>📄 Export to PDF</h2><button class="modal-x" onclick="closePDFModal()">✕</button></div>
+    <div class="modal-body">
+      <p style="color:var(--t2);font-size:.88rem;margin-bottom:1rem">Choose what to include in your PDF export:</p>
+      <label class="check-row"><input type="checkbox" id="pdf-all" checked/> All Contacts</label>
+      <label class="check-row"><input type="checkbox" id="pdf-favs"/> Favourites Only</label>
+      <label class="check-row"><input type="checkbox" id="pdf-notes" checked/> Include Notes</label>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn-ghost" onclick="closePDFModal()">Cancel</button>
+      <button class="btn-save" onclick="generatePDF()">📄 Generate PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- BIRTHDAY NOTIFICATION POPUP -->
+<div id="bday-popup" class="bday-popup hidden">
+  <div class="bday-popup-hdr">
+    <span>🎂 Birthday Notifications</span>
+    <button onclick="closeBdayPopup()">✕</button>
+  </div>
+  <div id="bday-popup-body" class="bday-popup-body"></div>
+  <div class="bday-popup-ftr">
+    <button class="btn-ghost" onclick="closeBdayPopup()">Close</button>
+    <button class="btn-save" onclick="checkBirthdays()">🔄 Refresh</button>
+  </div>
+</div>
+<div id="bday-overlay" class="bday-overlay hidden" onclick="closeBdayPopup()"></div>
+
+<!-- TOAST -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- KEYBOARD SHORTCUT HINT -->
+<div class="kbd-hint" id="kbd-hint">
+  <span>Ctrl+K</span> Search &nbsp;&nbsp; <span>Ctrl+N</span> Add &nbsp;&nbsp; <span>Esc</span> Close
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
